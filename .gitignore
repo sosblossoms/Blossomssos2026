@@ -23,6 +23,13 @@ Thumbs.db
 !**/README.md
 !PRODUCT.md
 !DESIGN.md
+!NEW_YEAR_SES_SETUP.md
+
+# Future Self New Year mailer runtime store & local Excel exports
+data/new-year-*.json
+data/new-year-*.xlsx
+data/new-year-*.lock
+*.lock
 
 # Agent configs
 .agents/

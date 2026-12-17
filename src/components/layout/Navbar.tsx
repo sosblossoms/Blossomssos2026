@@ -14,6 +14,7 @@ const NAV_LINKS: Array<{ href: string; label: string }> = [
   { href: '/schedule', label: 'Schedule' },
   { href: '/notice-board', label: 'Notice Board' },
   { href: '/gallery', label: 'Gallery' },
+  { href: '/#future-self', label: 'Send Note' },
   // { href: '/team', label: 'Team' }, // Temporarily deactivated
 ];
 

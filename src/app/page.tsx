@@ -14,6 +14,7 @@ import { EventCategoriesCarouselSkeleton } from '@/components/events/EventCatego
 import { WavyDivider } from '@/components/ui/WavyDivider';
 import { CampusGreenBoard } from '@/components/notice-board/CampusGreenBoard';
 import { UpcomingMainEventsBanner } from '@/components/schedule/UpcomingMainEventsBanner';
+import { FutureSelfSection } from '@/components/home/FutureSelfSection';
 
 // Lazy load the 3D Circular Carousel for peak performance and interactive category ring
 const EventCategoriesCarousel = dynamic(
@@ -116,6 +117,14 @@ export default function HomePage() {
                 className="clay-btn-accent bg-[#9F91CC] hover:bg-[#8D7DBE] text-[#3D246C] font-tech min-h-[48px] px-7 py-3.5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D246C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFDBC3]"
               >
                 <span>Explore 31 Events</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+
+              <Link
+                href="#future-self"
+                className="clay-btn-primary bg-[#FFFCF5] hover:bg-white text-[#3D246C] border border-[#3D246C]/25 font-tech min-h-[48px] px-7 py-3.5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C4B99] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFDBC3]"
+              >
+                <span>Send Note (2027)</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -516,11 +525,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Decorative Divider from Gallery to Registration Banner */}
+      {/* Decorative Divider from Gallery to New Year & Registration */}
       <WavyDivider topColor="#FFDBC3" bottomFill="rgba(159, 145, 204, 0.15)" />
 
       {/* =========================================================
-          7. REGISTRATION BOTTOM BANNER
+          7. FUTURE SELF (NEW YEAR 2027 TIME CAPSULE)
+          ========================================================= */}
+      <FutureSelfSection />
+
+      {/* =========================================================
+          8. REGISTRATION BOTTOM BANNER
           ========================================================= */}
       {siteConfig.registrationUrl && (
         <section

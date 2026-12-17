@@ -1,0 +1,62 @@
+# Ready-to-enable GitHub Actions scheduler for New Year 2027 Future Self delivery.
+# Trigger manually via workflow_dispatch or uncomment the cron lines below once
+# AWS SES v2 credentials/OIDC role, Google Sheets secrets, and CRON checks are ready.
+name: New Year 2027 Future Self Mailer
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run without sending live emails (true/false)"
+        required: true
+        default: "true"
+      limit:
+        description: "Optional batch limit per invocation (e.g. 20 or 500)"
+        required: false
+        default: "500"
+  # Uncomment on New Year launch window to drain queues every 10 minutes:
+  # schedule:
+  #   - cron: "*/10 * * * *"
+
+concurrency:
+  group: new-year-2027-mailer
+  cancel-in-progress: false
+
+jobs:
+  send-queued-messages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Amazon SES v2 batch sender
+        env:
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SES_FROM_EMAIL: ${{ secrets.SES_FROM_EMAIL }}
+          SES_FROM_NAME: ${{ secrets.SES_FROM_NAME }}
+          SES_REPLY_TO: ${{ secrets.SES_REPLY_TO }}
+          SES_CONFIGURATION_SET: ${{ secrets.SES_CONFIGURATION_SET }}
+          GOOGLE_SHEETS_SPREADSHEET_ID: ${{ secrets.GOOGLE_SHEETS_SPREADSHEET_ID }}
+          GOOGLE_SHEETS_SHEET_NAME: ${{ secrets.GOOGLE_SHEETS_SHEET_NAME }}
+          GOOGLE_SERVICE_ACCOUNT_EMAIL: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_EMAIL }}
+          GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          MAX_SEND_RATE_PER_SEC: "5"
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          LIMIT_FLAG=""
+          if [ -n "${{ github.event.inputs.limit }}" ]; then
+            LIMIT_FLAG="--limit ${{ github.event.inputs.limit }}"
+          fi
+          npx tsx scripts/new-year-send.ts --max-runtime-ms 480000 $LIMIT_FLAG
