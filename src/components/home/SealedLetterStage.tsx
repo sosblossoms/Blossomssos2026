@@ -14,7 +14,7 @@ interface SealedLetterStageProps {
   onWriteAnother: () => void;
 }
 
-/* Scene geometry (SVG user units, viewBox 0 0 360 310). */
+/* Scene geometry (SVG user units, viewBox 0 0 360 340; the scene sits 30 units down for headroom). */
 const SLOT_Y = 131; // the line the letter disappears through
 const BOX_X = 180;
 
@@ -72,7 +72,7 @@ export function SealedLetterStage({ confirmation, onWriteAnother }: SealedLetter
       {/* Street scene */}
       <div className="relative w-full overflow-hidden rounded-2xl border border-[#3D246C]/15 bg-gradient-to-b from-[#FFDBC3]/70 via-[#FFDBC3]/40 to-[#FFFCF5]">
         <svg
-          viewBox="0 0 360 310"
+          viewBox="0 0 360 340"
           className="mx-auto block h-auto w-full max-w-[380px]"
           aria-hidden="true"
         >
@@ -94,9 +94,11 @@ export function SealedLetterStage({ confirmation, onWriteAnother }: SealedLetter
               <stop offset="1" stopColor="#FFFCF5" stopOpacity="0" />
             </radialGradient>
             <clipPath id={ids.clip}>
-              <rect x="0" y="0" width="360" height={SLOT_Y} />
+              <rect x="0" y="-40" width="360" height={SLOT_Y + 40} />
             </clipPath>
           </defs>
+
+          <g transform="translate(0 30)">
 
           {/* Soft light behind the box, pavement */}
           <circle cx={BOX_X} cy="150" r="140" fill={`url(#${ids.glow})`} />
@@ -192,7 +194,7 @@ export function SealedLetterStage({ confirmation, onWriteAnother }: SealedLetter
               y="194"
               textAnchor="middle"
               fill="#3D246C"
-              fontSize="7.5"
+              fontSize="7"
               fontWeight="700"
               letterSpacing="0.8"
               style={{ fontFamily: 'var(--font-space), monospace' }}
@@ -262,14 +264,14 @@ export function SealedLetterStage({ confirmation, onWriteAnother }: SealedLetter
               initial={
                 reduce
                   ? { x: BOX_X, y: 112, rotate: 0, opacity: 1 }
-                  : { x: 300, y: 12, rotate: 18, opacity: 0 }
+                  : { x: 300, y: -24, rotate: 18, opacity: 0 }
               }
               animate={
                 reduce
                   ? { x: BOX_X, y: 112, rotate: 0, opacity: 1 }
                   : {
                       x: [300, 188, BOX_X, BOX_X, BOX_X],
-                      y: [12, 82, 92, 92, 170],
+                      y: [-24, 30, 38, 38, 170],
                       rotate: [18, -7, 0, 0, 0],
                       opacity: [0, 1, 1, 1, 1],
                     }
@@ -353,7 +355,7 @@ export function SealedLetterStage({ confirmation, onWriteAnother }: SealedLetter
                 animate={{
                   x: BOX_X + p.x,
                   y: SLOT_Y - 2 + p.y,
-                  scale: [0, 1.2, 0.8],
+                  scale: [0, 1.6, 1],
                   opacity: [0, 1, 0],
                   rotate: p.rotate,
                 }}
@@ -373,8 +375,8 @@ export function SealedLetterStage({ confirmation, onWriteAnother }: SealedLetter
             }
           >
             <g transform="translate(296 214) rotate(-12)">
-              <circle r="33" fill="none" stroke="#5C4B99" strokeWidth="2" />
-              <circle r="27" fill="none" stroke="#5C4B99" strokeWidth="1" />
+              <circle r="37" fill="none" stroke="#5C4B99" strokeWidth="2" />
+              <circle r="31" fill="none" stroke="#5C4B99" strokeWidth="1" />
               <text
                 y="-11"
                 textAnchor="middle"
@@ -400,15 +402,16 @@ export function SealedLetterStage({ confirmation, onWriteAnother }: SealedLetter
                 y="15"
                 textAnchor="middle"
                 fill="#5C4B99"
-                fontSize="5.4"
+                fontSize="5"
                 fontWeight="700"
-                letterSpacing="0.8"
+                letterSpacing="0.5"
                 style={{ fontFamily: 'var(--font-space), monospace' }}
               >
                 BLOSSOMS · SOS
               </text>
             </g>
           </motion.g>
+          </g>
         </svg>
       </div>
 
