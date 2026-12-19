@@ -283,10 +283,14 @@ async function main() {
 
     console.log('7. Testing admin password verification & signed session tokens...');
     const prevAdminPw = process.env.NEW_YEAR_ADMIN_PASSWORD;
-    process.env.NEW_YEAR_ADMIN_PASSWORD = 'smoke-test-admin-secret-99';
+    delete process.env.NEW_YEAR_ADMIN_PASSWORD;
     try {
-      assert.equal(verifyAdminPassword('smoke-test-admin-secret-99'), true);
+      assert.equal(verifyAdminPassword('blossoms2026'), true, 'Default hashed password must verify when env unset');
       assert.equal(verifyAdminPassword('wrong-password'), false);
+
+      process.env.NEW_YEAR_ADMIN_PASSWORD = 'smoke-test-admin-secret-99';
+      assert.equal(verifyAdminPassword('smoke-test-admin-secret-99'), true);
+      assert.equal(verifyAdminPassword('blossoms2026'), false, 'Env override must replace default password');
       const token = createAdminSessionToken(1_000_000, 60);
       assert.equal(verifyAdminSessionToken(token, 1_010_000), true, 'Valid token must verify');
       assert.equal(verifyAdminSessionToken(token, 1_070_000), false, 'Expired token must fail');
