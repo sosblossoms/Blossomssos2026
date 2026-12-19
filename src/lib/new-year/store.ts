@@ -4,6 +4,7 @@ import {
   FutureSelfRecord,
   SendToggle,
 } from './schema';
+import { DynamoDbStore, getDynamoDbConfig } from './dynamodb-adapter';
 import { GsheetsCliStore, isGsheetsCliAvailable } from './gsheets-cli-adapter';
 import { LocalWorkbookStore, resolveLocalPaths } from './local-adapter';
 import { GoogleSheetsStore, getGoogleSheetsConfig } from './sheets-adapter';
@@ -23,10 +24,27 @@ export interface FutureSelfStore {
   syncXlsx?: () => Promise<void>;
 }
 
+export class StoreNotConfiguredError extends Error {
+  constructor() {
+    super(
+      'No durable store is configured. Set NEW_YEAR_DYNAMODB_TABLE (plus NEW_YEAR_AWS_* credentials) ' +
+        'or the Google service-account variables. Refusing to write to ephemeral serverless storage.',
+    );
+    this.name = 'StoreNotConfiguredError';
+  }
+}
+
 export async function createFutureSelfStore(): Promise<{
-  backend: 'google-sheets' | 'google-sheets-cli' | 'local';
+  backend: 'dynamodb' | 'google-sheets' | 'google-sheets-cli' | 'local';
   store: FutureSelfStore;
 }> {
+  const dynamoConfig = getDynamoDbConfig();
+  if (dynamoConfig) {
+    return {
+      backend: 'dynamodb',
+      store: new DynamoDbStore(dynamoConfig),
+    };
+  }
   const sheetsConfig = getGoogleSheetsConfig();
   if (sheetsConfig) {
     return {
@@ -39,6 +57,11 @@ export async function createFutureSelfStore(): Promise<{
       backend: 'google-sheets-cli',
       store: new GsheetsCliStore(),
     };
+  }
+  // A serverless /tmp file vanishes with the instance: fail loudly instead of losing notes.
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  if (isServerless && process.env.NEW_YEAR_ALLOW_EPHEMERAL_STORE?.trim() !== 'true') {
+    throw new StoreNotConfiguredError();
   }
   return {
     backend: 'local',
