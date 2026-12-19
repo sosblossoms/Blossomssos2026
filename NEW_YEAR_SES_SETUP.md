@@ -10,6 +10,7 @@ This guide documents the end-to-end architecture, environment setup, Amazon SES 
 - **Submission & Export API:** `src/app/api/new-year-messages/route.ts`
   - `POST /api/new-year-messages` — IP rate limiting, strict server validation, honeypot trap, 15-minute duplicate guard, and atomic record append.
   - `GET /api/new-year-messages` — Protected by `Authorization: Bearer <CRON_SECRET>` (`crypto.timingSafeEqual`) to download the live formatted `.xlsx` workbook.
+- **Admin Dashboard (`/admin`):** [src/app/admin/page.tsx](src/app/admin/page.tsx) & [src/components/admin/FutureSelfAdminView.tsx](src/components/admin/FutureSelfAdminView.tsx) provide a `NEW_YEAR_ADMIN_PASSWORD`-protected vault (`POST /api/new-year-messages/admin/login`, `GET`/`PATCH /api/new-year-messages/admin`) to view all submissions from DynamoDB/Sheets, filter/search responses, toggle `SendToggle`, edit `Time`, verify `MailSent`, and download `.xlsx`.
 - **Protected Cron Endpoint:** `src/app/api/new-year-messages/cron/route.ts` — Protected by `Authorization: Bearer <CRON_SECRET>`. Triggers `runNewYearSender` using `@aws-sdk/client-sesv2`.
 - **Storage Adapters (`src/lib/new-year/`):**
   - **Google Sheets live sync** (`sheets-adapter.ts`) activates automatically when `GOOGLE_SHEETS_SPREADSHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, and `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` are set (recommended when deployed on Vercel or multi-instance serverless hosts).
@@ -49,6 +50,7 @@ cp .env.example .env.local
 | `ENABLE_SHEET_WATCHER` | Auto-poll the Google Sheet every `WATCH_INTERVAL_MS` from Next.js server when `true` + `DRY_RUN=false` | `false` |
 | `WATCH_INTERVAL_MS` | Polling interval in milliseconds for watcher mode | `30000` |
 | `CRON_SECRET` | Random 32+ char bearer secret protecting HTTP cron & `.xlsx` download | Required in production |
+| `NEW_YEAR_ADMIN_PASSWORD` | Password required to unlock `/admin` and view responses | Required for `/admin` |
 | `GOOGLE_SHEETS_SPREADSHEET_ID` | Google Sheet ID used as live database (defaults to `1IBXN3RxXq-LXgv86iHGtlTevq935g-6Odg-7ZS1wigk`) | `1IBXN3RxXq-LXgv86iHGtlTevq935g-6Odg-7ZS1wigk` |
 | `GOOGLE_SHEETS_SHEET_NAME` | Optional tab name (auto-detects `FutureSelf2027` or the first tab if blank) | `` |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Google Cloud service account email (share the Sheet with this email as **Editor**) | `` |

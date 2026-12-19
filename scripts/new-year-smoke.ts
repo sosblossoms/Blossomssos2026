@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import ExcelJS from 'exceljs';
+import { createAdminSessionToken, verifyAdminPassword, verifyAdminSessionToken } from '../src/lib/new-year/auth';
 import { escapeSpreadsheetCell, formatMessageToSafeHtml, unescapeSpreadsheetCell } from '../src/lib/new-year/escaping';
 import { LocalWorkbookStore } from '../src/lib/new-year/local-adapter';
 import { runNewYearSender, buildFutureSelfEmailContent } from '../src/lib/new-year/sender';
@@ -279,6 +280,24 @@ async function main() {
       finalQueue.filter((r) => r.mailSent === true && r.messageId.startsWith('mock-ses-id-')).length,
       2000,
     );
+
+    console.log('7. Testing admin password verification & signed session tokens...');
+    const prevAdminPw = process.env.NEW_YEAR_ADMIN_PASSWORD;
+    process.env.NEW_YEAR_ADMIN_PASSWORD = 'smoke-test-admin-secret-99';
+    try {
+      assert.equal(verifyAdminPassword('smoke-test-admin-secret-99'), true);
+      assert.equal(verifyAdminPassword('wrong-password'), false);
+      const token = createAdminSessionToken(1_000_000, 60);
+      assert.equal(verifyAdminSessionToken(token, 1_010_000), true, 'Valid token must verify');
+      assert.equal(verifyAdminSessionToken(token, 1_070_000), false, 'Expired token must fail');
+      assert.equal(verifyAdminSessionToken(`${token}tampered`, 1_010_000), false, 'Tampered token must fail');
+    } finally {
+      if (prevAdminPw === undefined) {
+        delete process.env.NEW_YEAR_ADMIN_PASSWORD;
+      } else {
+        process.env.NEW_YEAR_ADMIN_PASSWORD = prevAdminPw;
+      }
+    }
 
     console.log('ALL NEW YEAR 2027 SMOKE CHECKS PASSED.');
   } finally {

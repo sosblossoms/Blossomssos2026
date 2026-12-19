@@ -254,6 +254,14 @@ export function Footer() {
                     Festival Gallery
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/admin"
+                    className="inline-block text-[#3D246C]/85 hover:text-[#5C4B99] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C4B99] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFCF5] rounded-sm"
+                  >
+                    Capsule Admin
+                  </Link>
+                </li>
               </ul>
             </div>
 
