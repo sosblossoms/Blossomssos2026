@@ -86,12 +86,17 @@ export async function POST(request: Request) {
   // Clear attempt history on successful login
   loginAttemptsByIp.delete(ip);
 
+  const proto =
+    request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase() ||
+    new URL(request.url).protocol.replace(':', '').toLowerCase();
+  const isHttps = proto === 'https';
+
   const token = createAdminSessionToken();
   const response = NextResponse.json({ ok: true }, { status: 200 });
   response.cookies.set(ADMIN_SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isHttps,
     path: '/',
     maxAge: ADMIN_SESSION_MAX_AGE_SEC,
   });
